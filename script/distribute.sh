@@ -5,6 +5,8 @@ cd "$(dirname "$0")/.."
 : "${SIGN_IDENTITY:?Choose a Developer ID Application signing identity}"
 : "${NOTARY_PROFILE:?Set the keychain profile name for notarytool}"
 command -v dmgbuild >/dev/null
+source script/detach.sh
+bash script/test-detach.sh
 [[ -z "$(git status --porcelain)" ]] || { echo "Build from a clean checkout." >&2; exit 1; }
 version=$(plutil -extract CFBundleShortVersionString raw Resources/Info.plist)
 swift test --jobs 3
@@ -12,7 +14,8 @@ UNIVERSAL=1 ./script/bundle.sh release
 work="$(mktemp -d)"
 mounted=0
 cleanup() {
-  if [[ "$mounted" == 1 ]]; then hdiutil detach "$work/volume" || return 1; fi
+  if [[ "$mounted" == 1 ]]; then detach_verification_volume "$work/volume" || return 1; fi
+  if [[ "$mounted" == busy ]]; then return 1; fi
   rm -rf "$work"
 }
 trap cleanup EXIT
@@ -43,7 +46,10 @@ mounted=1
 codesign --verify --deep --strict "$work/volume/TintChord.app"
 xcrun stapler validate "$work/volume/TintChord.app"
 [[ "$(readlink "$work/volume/Applications")" == "/Applications" ]]
-hdiutil detach "$work/volume"
+if ! detach_verification_volume "$work/volume"; then
+  mounted=busy
+  exit 1
+fi
 mounted=0
 codesign --force --timestamp --sign "$SIGN_IDENTITY" "$dmg"
 submit "$dmg" "$work/dmg-notary.json"
