@@ -1,0 +1,14 @@
+.DS_Store
+._*
+.build/
+.swiftpm/
+dist/
+Private/
+*.p8
+*.p12
+*.mobileprovision
+.env*
+*.heic
+*.HEIC
+IMG_*
+content/
