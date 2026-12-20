@@ -16,6 +16,8 @@ jobs:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
+      - name: Test safe disk image cleanup
+        run: bash script/test-detach.sh
       - name: Test matching, photo recognition and recovery
         run: swift test --jobs 3
       - name: Build app for Intel and Apple silicon
