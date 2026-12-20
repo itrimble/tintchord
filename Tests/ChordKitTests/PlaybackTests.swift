@@ -48,6 +48,59 @@ final class PlaybackTests: XCTestCase {
         XCTAssertEqual(driver.tables, modified)
     }
 
+    func testOriginalComparisonDetectsAnExternalChangeBeforeShowingOrKeeping() throws {
+        let session = DisplaySession(driver: driver)
+        let player = Playback(session: session, connected: connected) { _ in XCTFail("Unexpected save") }
+        let original = try driver.read("B")
+        try player.begin(second, now: 0)
+        try player.compare()
+        XCTAssertEqual(try driver.read("B"), original)
+        let external = try original.adjusted(Adjustment(brightness: 0.90))
+        driver.tables["B"] = external
+        let writes = driver.writes
+        XCTAssertFalse(player.intact)
+        XCTAssertThrowsError(try player.compare()) { XCTAssertEqual($0 as? DisplayError, .conflict) }
+        XCTAssertThrowsError(try player.keep(now: 16)) { XCTAssertEqual($0 as? DisplayError, .conflict) }
+        XCTAssertThrowsError(try player.stop(connected: connected)) { XCTAssertEqual($0 as? DisplayError, .conflict) }
+        XCTAssertEqual(driver.writes, writes)
+        XCTAssertEqual(try driver.read("B"), external)
+        XCTAssertTrue(session.touched.isEmpty)
+    }
+
+    func testTimeoutDoesNotRebaseAnOmittedTargetFromAKeptMatch() throws {
+        let session = DisplaySession(driver: driver)
+        let screens: Set<String> = ["A", "B", "C"]
+        let player = Playback(session: session, connected: screens) { _ in }
+        let old = Profile(displays: Array(screens), reference: "A", adjustments: first.adjustments)
+        let new = Profile(displays: Array(screens), reference: "A", adjustments: ["C": Adjustment(brightness: 0.80)])
+        let initial = driver.tables
+        try player.resume(old)
+        try player.begin(new, now: 0)
+        let external = try XCTUnwrap(initial["B"]).adjusted(Adjustment(brightness: 0.93))
+        driver.tables["B"] = external
+        XCTAssertThrowsError(try player.expireIfNeeded(now: 31)) { XCTAssertEqual($0 as? DisplayError, .conflict) }
+        XCTAssertEqual(try driver.read("B"), external)
+        XCTAssertEqual(driver.tables["C"], initial["C"])
+        XCTAssertFalse(player.hasControl)
+        XCTAssertTrue(session.touched.isEmpty)
+    }
+
+    func testCommittingANewTargetReleasesOnlyTheFormerTarget() throws {
+        let session = DisplaySession(driver: driver)
+        let screens: Set<String> = ["A", "B", "C"]
+        let player = Playback(session: session, connected: screens) { _ in }
+        try player.resume(Profile(displays: Array(screens), reference: "A", adjustments: first.adjustments))
+        let next = Profile(displays: Array(screens), reference: "A", adjustments: ["C": Adjustment(brightness: 0.80)])
+        try player.begin(next, now: 0)
+        try player.compare()
+        XCTAssertEqual(session.touched, ["B", "C"])
+        try player.keep(now: 2)
+        XCTAssertEqual(session.touched, ["C"])
+        XCTAssertEqual(player.active, next)
+        driver.tables["B"] = try driver.read("B").adjusted(Adjustment(brightness: 0.89))
+        XCTAssertTrue(player.intact)
+    }
+
     func testDisconnectRetainsRecoveryForOnlyAbsentScreens() throws {
         let player = Playback(session: DisplaySession(driver: driver), connected: connected) { _ in }
         let original = driver.tables

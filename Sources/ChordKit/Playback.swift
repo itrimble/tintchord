@@ -24,7 +24,7 @@ public final class Playback {
 
     public func begin(_ profile: Profile, now: TimeInterval) throws {
         guard preview == nil, profile.matches(Array(connected)), !needsRecovery else { throw DisplayError.invalid }
-        try session.transition(to: profile.adjustments, connected: connected)
+        try session.transition(to: profile.adjustments, connected: connected, retainingOriginals: true)
         deadline = now + Self.previewLength
         preview = profile
     }
@@ -36,7 +36,8 @@ public final class Playback {
 
     public func compare() throws {
         guard let preview else { return }
-        try session.transition(to: showingOriginal ? preview.adjustments : [:], connected: connected)
+        try session.transition(to: showingOriginal ? preview.adjustments : [:],
+                               connected: connected, retainingOriginals: true)
         showingOriginal.toggle()
     }
 
@@ -49,6 +50,7 @@ public final class Playback {
         if showingOriginal { try compare() }
         guard intact else { throw DisplayError.conflict }
         do {
+            try session.endComparison(keeping: Set(preview.adjustments.keys), connected: connected)
             try save(preview)
         } catch {
             try cancel()

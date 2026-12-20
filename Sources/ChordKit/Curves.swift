@@ -102,7 +102,11 @@ public final class DisplaySession {
         records = next
     }
 
-    public func transition(to settings: [String: Adjustment], connected: Set<String>? = nil) throws {
+    /// A preview can temporarily show the original colors of a previously
+    /// adjusted display. Keep tracking that baseline until the user decides,
+    /// so the next comparison or rollback cannot adopt a foreign adjustment.
+    public func transition(to settings: [String: Adjustment], connected: Set<String>? = nil,
+                           retainingOriginals: Bool = false) throws {
         let requested = settings.filter { $0.value != .neutral }
         let available = connected ?? touched.union(requested.keys)
         guard Set(requested.keys).isSubset(of: available) else { throw DisplayError.unavailable }
@@ -119,7 +123,7 @@ public final class DisplaySession {
             let adjusted = try original.adjusted(requested[id] ?? .neutral)
             planned[id] = CurveRecord(original: original, expected: adjusted, prior: live)
             before[id] = live
-            if requested[id] != nil {
+            if requested[id] != nil || retainingOriginals {
                 completed[id] = CurveRecord(original: original, expected: adjusted, prior: nil)
             }
         }
@@ -156,6 +160,15 @@ public final class DisplaySession {
             if failed { throw DisplayError.recovery }
             throw error
         }
+    }
+
+    /// Only the targets of the kept match remain under our control.
+    /// Disconnected displays still need their recovery records.
+    func endComparison(keeping targets: Set<String>, connected: Set<String>) throws {
+        let remaining = records.filter { id, record in
+            targets.contains(id) || !connected.contains(id) || record.original != record.expected
+        }
+        if remaining.count != records.count { try persist(remaining) }
     }
 
     /// Restore each reachable screen independently. A foreign change invalidates
