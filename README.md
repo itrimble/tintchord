@@ -7,7 +7,8 @@
 <p align="center"><strong>Bring your Mac displays closer to the same color.</strong></p>
 
 <p align="center">
-  <a href="https://github.com/itrimble/tintchord/releases"><strong>Mac downloads</strong></a> ·
+  <a href="https://github.com/itrimble/tintchord/releases/download/v1.0.0/TintChord-1.0.0.dmg"><strong>Download for Mac</strong></a> ·
+  <a href="https://apps.remnantsecurity.com/tintchord/">Product page</a> ·
   <a href="#make-your-first-match">First match</a> ·
   <a href="#build-on-a-mac">Build from source</a> ·
   <a href="https://github.com/itrimble/tintchord/issues/new/choose">Report a problem</a>
@@ -17,7 +18,9 @@ I had four monitors on my MacBook Pro. All four had a different opinion about gr
 
 TintChord puts the same test card on each display. Take one photo with your phone, choose the display you like and let the Mac suggest a starting point for the others. You get 30 seconds to compare the result. If you do nothing, the previous colors come back.
 
-**Free for macOS 14 or later.** Use two or more extended displays for a match. The built-in sample setup works on one screen. No account, subscription or companion phone app.
+**Free for macOS 14 or later.** One signed, notarized download for Apple silicon and Intel Macs. Use two or more extended displays for a match. The built-in sample setup works on one screen. No account, subscription or companion phone app.
+
+[Release notes and SHA-256 checksum](https://github.com/itrimble/tintchord/releases/tag/v1.0.0) · [Setup guide](https://apps.remnantsecurity.com/tintchord/guide/) · [Watch the 34-second tour](https://apps.remnantsecurity.com/tintchord/#tour)
 
 <img src="Resources/Showcase/overview.webp" width="960" alt="TintChord showing a panorama across four sample monitors with different color casts.">
 
@@ -28,7 +31,7 @@ TintChord puts the same test card on each display. Take one photo with your phon
 1. **Install.** Open the disk image from [Releases](https://github.com/itrimble/tintchord/releases) and drag TintChord to Applications. Open it there. To explore without changing your screens, choose **Try sample setup**.
 2. **Choose a reference.** Start with similar physical brightness. Use extended SDR displays. Pause Night Shift, True Tone and other color utilities while comparing.
 3. **Show cards.** Photograph the screens together with flash off. Keep the large gray patches in view. Lower exposure if they look white. Close any card to dismiss them all.
-4. **Open the photo.** Drop a HEIC, JPEG or PNG into the window. Each code identifies a screen letter. Check the markers and click a patch to correct one. Include the reference and at least one other screen. Unmarked displays stay unchanged.
+4. **Open the photo.** Drop a HEIC, JPEG or PNG up to 80 MB into the window. Each code identifies a screen letter. Check the markers and click a patch to correct one. Include the reference and at least one other screen. Unmarked displays stay unchanged.
 5. **Calculate and preview.** Review the proposed changes, or go straight to **Fine-tune** to work by eye. Choose **Preview for 30s** and compare with **See original**. Choose **Keep match** to save, or **Undo** to go back.
 
 <img src="Resources/Showcase/photo.webp" width="960" alt="Four generated cards with letter markers, sampled RGB values and the pointer magnifier.">
